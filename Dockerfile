@@ -11,7 +11,7 @@ ENV EXTRA_PACKAGES="\
   javahelper \
   libatasmart-dev \
   libcap-dev \
-  libcurl4-gnutls-dev \
+  libcurl4-openssl-dev \
   libdbi0-dev \
   libdpdk-dev \
   libesmtp-dev \
