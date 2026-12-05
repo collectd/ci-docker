@@ -1,4 +1,4 @@
-FROM debian:bookworm
+FROM debian:trixie
 
 ADD debian.sh /debian.sh
 COPY /checks/*.sh /checks/
@@ -16,7 +16,6 @@ ENV EXTRA_PACKAGES="\
   libdpdk-dev \
   libesmtp-dev \
   libgcrypt20-dev \
-  libganglia1-dev \
   libglib2.0-dev \
   libgps-dev \
   libgrpc++-dev \
@@ -113,7 +112,6 @@ ENV SUPPORTED_PLUGIN_LIST="\
   fhcount \
   filecount \
   fscache \
-  gmond \
   gps \
   grpc \
   hddtemp \
