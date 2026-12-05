@@ -11,27 +11,44 @@ jobs:
       # Don't stop other in-progress jobs when one fails
       fail-fast: false
       matrix:
-        branch:
-          - debian13
-          - debian12
-          - debian11
-          - ubuntu23.10
-          - ubuntu22.04
-          - ubuntu20.04
-          - fedora39
-          - fedora38
-          - centos9
+        include:
+          - distro: debian13
+            dockerfile: Dockerfile.debian
+            base_image: debian:trixie
+          - distro: debian12
+            dockerfile: Dockerfile.debian
+            base_image: debian:bookworm
+          - distro: ubuntu23.10
+            dockerfile: Dockerfile.debian
+            base_image: ubuntu:mantic
+          - distro: ubuntu22.04
+            dockerfile: Dockerfile.debian
+            base_image: ubuntu:jammy
+          - distro: ubuntu20.04
+            dockerfile: Dockerfile.debian
+            base_image: ubuntu:focal
+          - distro: fedora39
+            dockerfile: Dockerfile.redhat
+            base_image: fedora:39
+          - distro: fedora38
+            dockerfile: Dockerfile.redhat
+            base_image: fedora:38
+          - distro: centos9
+            dockerfile: Dockerfile.redhat
+            base_image: quay.io/centos/centos:stream9
 
     env:
-      SLUG: "collectd/ci:${{ matrix.branch }}"
+      SLUG: "collectd/ci:${{ matrix.distro }}"
 
     steps:
     - uses: actions/checkout@v4
-      with:
-        ref: ${{ matrix.branch }}
     - name: Build container
-      run:
-        docker build --pull -t "${SLUG}" .
+      run: |
+        docker build --pull \
+          -f "${{ matrix.dockerfile }}" \
+          --build-arg "BASE_IMAGE=${{ matrix.base_image }}" \
+          --build-arg "DISTRO=${{ matrix.distro }}" \
+          -t "${SLUG}" .
     - run: docker inspect "${SLUG}"
     - run: docker history "${SLUG}"
     - name: Log into the container registry

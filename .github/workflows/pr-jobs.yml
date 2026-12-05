@@ -2,24 +2,64 @@ name: PR jobs
 
 on:
   pull_request:
-    branches-ignore:
+    branches:
       - main
 
 jobs:
-  # Build and test container for each PR submitted to that branch
+  # Build and test container for each PR submitted to main
   build_and_test_container:
-
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian13
+            dockerfile: Dockerfile.debian
+            base_image: debian:trixie
+          - distro: debian12
+            dockerfile: Dockerfile.debian
+            base_image: debian:bookworm
+          - distro: debian_unstable
+            dockerfile: Dockerfile.debian
+            base_image: debian:sid
+          - distro: ubuntu23.10
+            dockerfile: Dockerfile.debian
+            base_image: ubuntu:mantic
+          - distro: ubuntu22.04
+            dockerfile: Dockerfile.debian
+            base_image: ubuntu:jammy
+          - distro: ubuntu20.04
+            dockerfile: Dockerfile.debian
+            base_image: ubuntu:focal
+          - distro: fedora39
+            dockerfile: Dockerfile.redhat
+            base_image: fedora:39
+          - distro: fedora38
+            dockerfile: Dockerfile.redhat
+            base_image: fedora:38
+          - distro: fedora_main
+            dockerfile: Dockerfile.redhat
+            base_image: fedora:rawhide
+          - distro: centos9
+            dockerfile: Dockerfile.redhat
+            base_image: quay.io/centos/centos:stream9
+
     env:
-      SLUG: "collectd/ci:test"
+      SLUG: "collectd/ci:test-${{ matrix.distro }}"
       VALGRIND_OPTS: "--errors-for-leak-kinds=definite"
+
     steps:
       - uses: actions/checkout@v4
       - name: Build container
-        run: docker build -t "${SLUG}" .
+        run: |
+          docker build \
+            -f "${{ matrix.dockerfile }}" \
+            --build-arg "BASE_IMAGE=${{ matrix.base_image }}" \
+            --build-arg "DISTRO=${{ matrix.distro }}" \
+            -t "${SLUG}" .
       - name: Inspect container
         run: docker inspect "${SLUG}"
-      - name: Check out the latest verison of collectd
+      - name: Check out the latest version of collectd
         uses: actions/checkout@v4
         with:
           repository: collectd/collectd

@@ -1,0 +1,14 @@
+ARG BASE_IMAGE=debian:trixie
+ARG DISTRO=debian13
+
+FROM ${BASE_IMAGE}
+
+ARG DISTRO
+
+ADD debian.sh /debian.sh
+COPY /checks/*.sh /checks/
+COPY /debian-shared/ /var/lib/ci-config/shared/
+COPY /${DISTRO}/ /var/lib/ci-config/distro/
+
+RUN DISTRO="${DISTRO}" /debian.sh \
+ && rm -rf /var/lib/ci-config

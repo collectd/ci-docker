@@ -11,20 +11,26 @@ jobs:
       # Don't stop other in-progress jobs when one fails
       fail-fast: false
       matrix:
-        branch:
-          - debian_unstable
-          - fedora_main
+        include:
+          - distro: debian_unstable
+            dockerfile: Dockerfile.debian
+            base_image: debian:sid
+          - distro: fedora_main
+            dockerfile: Dockerfile.redhat
+            base_image: fedora:rawhide
 
     env:
-      SLUG: "collectd/ci:${{ matrix.branch }}"
+      SLUG: "collectd/ci:${{ matrix.distro }}"
 
     steps:
     - uses: actions/checkout@v4
-      with:
-        ref: ${{ matrix.branch }}
     - name: Build container
-      run:
-        docker build --pull -t "${SLUG}" .
+      run: |
+        docker build --pull \
+          -f "${{ matrix.dockerfile }}" \
+          --build-arg "BASE_IMAGE=${{ matrix.base_image }}" \
+          --build-arg "DISTRO=${{ matrix.distro }}" \
+          -t "${SLUG}" .
     - run: docker inspect "${SLUG}"
     - run: docker history "${SLUG}"
     - name: Log into the container registry

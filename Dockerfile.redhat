@@ -1,0 +1,14 @@
+ARG BASE_IMAGE=fedora:39
+ARG DISTRO=fedora39
+
+FROM ${BASE_IMAGE}
+
+ARG DISTRO
+
+ADD redhat.sh /redhat.sh
+COPY /checks/*.sh /checks/
+COPY /redhat-shared/ /var/lib/ci-config/shared/
+COPY /${DISTRO}/ /var/lib/ci-config/distro/
+
+RUN DISTRO="${DISTRO}" /redhat.sh \
+ && rm -rf /var/lib/ci-config
