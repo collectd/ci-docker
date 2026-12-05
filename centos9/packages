@@ -1,0 +1,9 @@
+iptables-legacy-devel
+jansson-devel
+java-1.8.0-openjdk-devel
+java-devel
+jevents-devel
+jpackage-utils
+mongo-c-driver-devel
+mysql-devel
+openssl-devel

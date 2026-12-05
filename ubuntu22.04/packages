@@ -1,0 +1,17 @@
+dpdk-dev
+libcurl4-gnutls-dev
+libdbi0-dev
+libganglia1-dev
+liblua5.1-0-dev
+liblua5.2-dev
+liblua5.4-dev
+liblvm2-dev
+libmysqlclient-dev
+libsensors4-dev
+libsigrok-dev
+libslurm-dev
+libtokyocabinet-dev
+libvarnish-dev
+perl
+python2-dev
+xfslibs-dev

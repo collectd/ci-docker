@@ -1,0 +1,17 @@
+buddyinfo
+check_uptime
+connectivity
+gmond
+infiniband
+logparser
+mdevents
+mmc
+modbus
+onewire
+pcie_errors
+procevent
+sysevent
+ubi
+write_influxdb_udp
+write_stackdriver
+write_syslog

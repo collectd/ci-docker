@@ -1,37 +1,26 @@
 #!/bin/sh -e
 
-COMMON_PACKAGES="\
-  autoconf \
-  automake \
-  bison \
-  bzip2 \
-  clang \
-  cpp \
-  curl \
-  flex \
-  gcc \
-  gcc-c++ \
-  gdb \
-  git \
-  glibc-devel \
-  libgcrypt-devel \
-  libtool \
-  libtool-ltdl-devel \
-  m4 \
-  make \
-  nc \
-  pkgconfig \
-  redhat-rpm-config \
-  strace \
-  tar \
-  valgrind \
-  which \
-"
+if command -v dnf >/dev/null 2>&1; then
+  PKG_MGR=dnf
+else
+  PKG_MGR=yum
+fi
 
-grep -q ^Fedora /etc/redhat-release && alias yum=dnf || true
+INSTALL_OPTS=""
+if [ "${DISTRO:-}" = "centos9" ] || grep -q 'CentOS Stream release 9' /etc/redhat-release 2>/dev/null; then
+  "${PKG_MGR}" -y install epel-release yum-utils centos-release-opstools 'dnf-command(config-manager)'
+  "${PKG_MGR}" config-manager --set-enabled crb
+  "${PKG_MGR}" repolist
+  INSTALL_OPTS="--allowerasing"
+fi
 
-yum -y update
+"${PKG_MGR}" -y update
 
-yum -y install $COMMON_PACKAGES $EXTRA_PACKAGES
+mkdir -p /expected-plugins
+if ls /var/lib/ci-config/*/expected-plugins >/dev/null 2>&1; then
+  grep -h -v -E '^[[:space:]]*($|#)' /var/lib/ci-config/*/expected-plugins | sort -u > /expected-plugins/supported-plugins
+fi
 
-yum -y clean all
+grep -h -v -E '^[[:space:]]*($|#)' /var/lib/ci-config/*/packages | sort -u | xargs "${PKG_MGR}" -y install ${INSTALL_OPTS}
+
+"${PKG_MGR}" -y clean all
