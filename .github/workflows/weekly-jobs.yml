@@ -12,9 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         branch:
+          - debian13
           - debian12
           - debian11
-          - debian10
           - ubuntu23.10
           - ubuntu22.04
           - ubuntu20.04
