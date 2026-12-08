@@ -65,6 +65,13 @@ jobs:
           repository: collectd/collectd
           ref: main
           path: ${{ github.workspace }}/collectd
+      - run: |
+          git config --global --add safe.directory "${{ github.workspace }}/collectd"
+          (
+            cd "${{ github.workspace }}/collectd"
+            git submodule init -- opentelemetry-proto
+            git submodule update -- opentelemetry-proto
+          )
       - name: Create the test container
         run: |
           docker run -itd --name collectd-pr-test -v "${GITHUB_WORKSPACE}/collectd:/collectd" -w /collectd "${SLUG}"

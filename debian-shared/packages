@@ -60,6 +60,7 @@ libyajl-dev
 linux-libc-dev
 m4
 make
+nvidia-cuda-dev
 pkg-config
 protobuf-c-compiler
 python3-dev
