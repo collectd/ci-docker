@@ -20,15 +20,31 @@ APT::Install-Suggests "0";
 DPkg::options { "--force-confdef"; };
 EOF
 
-export DEBIAN_FRONTEND=noninteractive
+DEBIAN_FRONTEND=noninteractive
+readonly DEBIAN_FRONTEND
+export DEBIAN_FRONTEND
 
 apt-get -y update
 
+ARCH="$(dpkg --print-architecture)"
+readonly ARCH
+
+# config_files prints the paths of the shared and distro specific config files
+# called "$1", plus their architecture specific variants, e.g. "packages.amd64".
+config_files() {
+  for f in /var/lib/ci-config/*/"$1" /var/lib/ci-config/*/"$1.${ARCH}"; do
+    if [ -f "${f}" ]; then
+      echo "${f}"
+    fi
+  done
+}
+
 mkdir -p /expected-plugins
-if ls /var/lib/ci-config/*/expected-plugins >/dev/null 2>&1; then
-  grep -h -v -E '^[[:space:]]*($|#)' /var/lib/ci-config/*/expected-plugins | sort -u > /expected-plugins/supported-plugins
+plugin_files="$(config_files expected-plugins)"
+if [ -n "${plugin_files}" ]; then
+  grep -h -v -E '^[[:space:]]*($|#)' ${plugin_files} | sort -u > /expected-plugins/supported-plugins
 fi
 
-grep -h -v -E '^[[:space:]]*($|#)' /var/lib/ci-config/*/packages | sort -u | xargs apt-get -y install
+grep -h -v -E '^[[:space:]]*($|#)' $(config_files packages) | sort -u | xargs apt-get -y install
 
 apt-get -y clean

@@ -11,7 +11,6 @@ flex
 gcc
 gdb
 git
-intel-cmt-cat
 javahelper
 libatasmart-dev
 libc6-dev

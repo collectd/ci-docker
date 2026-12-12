@@ -42,7 +42,6 @@ gps
 hddtemp
 hugepages
 infiniband
-intel_rdt
 interface
 ipc
 ipmi
@@ -125,7 +124,6 @@ teamspeak2
 ted
 thermal
 threshold
-turbostat
 ubi
 unixsock
 uptime

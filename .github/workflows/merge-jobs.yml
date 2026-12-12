@@ -7,7 +7,7 @@ on:
 
 jobs:
   build_and_publish_container:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -15,6 +15,12 @@ jobs:
           - distro: debian13
             dockerfile: Dockerfile.debian
             base_image: debian:trixie
+            arch: amd64
+          - distro: debian13
+            dockerfile: Dockerfile.debian
+            base_image: debian:trixie
+            arch: arm64
+            runner: ubuntu-24.04-arm
           - distro: debian12
             dockerfile: Dockerfile.debian
             base_image: debian:bookworm
@@ -44,7 +50,7 @@ jobs:
             base_image: quay.io/centos/centos:stream9
 
     env:
-      SLUG: "collectd/ci:${{ matrix.distro }}"
+      SLUG: "collectd/ci:${{ matrix.distro }}${{ matrix.arch && format('-{0}', matrix.arch) || '' }}"
 
     steps:
       - uses: actions/checkout@v4
@@ -64,3 +70,29 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
       - run: docker push "${SLUG:?}"
+
+  # Combine the per-architecture images ("debian13-amd64", "debian13-arm64")
+  # into one multi-arch tag ("debian13"), so Docker pulls the native image.
+  publish_multiarch_manifest:
+    needs: build_and_publish_container
+    # Run even if an unrelated distro failed to build.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        distro:
+          - debian13
+
+    env:
+      SLUG: "collectd/ci:${{ matrix.distro }}"
+
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - name: Log into the container registry
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      - run: docker buildx imagetools create -t "${SLUG:?}" "${SLUG:?}-amd64" "${SLUG:?}-arm64"
+      - run: docker buildx imagetools inspect "${SLUG:?}"
