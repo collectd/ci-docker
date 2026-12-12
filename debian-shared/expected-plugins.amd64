@@ -1,0 +1,3 @@
+# Plugins that require x86 (libpqos, cpuid.h).
+intel_rdt
+turbostat

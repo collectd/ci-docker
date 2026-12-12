@@ -8,7 +8,7 @@ on:
 jobs:
   # Build and test container for each PR submitted to main
   build_and_test_container:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -16,6 +16,12 @@ jobs:
           - distro: debian13
             dockerfile: Dockerfile.debian
             base_image: debian:trixie
+            arch: amd64
+          - distro: debian13
+            dockerfile: Dockerfile.debian
+            base_image: debian:trixie
+            arch: arm64
+            runner: ubuntu-24.04-arm
           - distro: debian12
             dockerfile: Dockerfile.debian
             base_image: debian:bookworm
@@ -45,7 +51,7 @@ jobs:
             base_image: quay.io/centos/centos:stream9
 
     env:
-      SLUG: "collectd/ci:test-${{ matrix.distro }}"
+      SLUG: "collectd/ci:test-${{ matrix.distro }}${{ matrix.arch && format('-{0}', matrix.arch) || '' }}"
       VALGRIND_OPTS: "--errors-for-leak-kinds=definite"
 
     steps:

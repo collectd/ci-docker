@@ -10,7 +10,6 @@ libsqlite3-dev
 libtirpc-dev
 libtokyocabinet-dev
 libvarnishapi-dev
-libze-dev
 protobuf-compiler
 protobuf-compiler-grpc
 riemann-c-client
